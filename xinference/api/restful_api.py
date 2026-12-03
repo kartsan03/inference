@@ -4948,6 +4948,12 @@ class RESTfulAPI(CancelMixin):
             )
         except HTTPException:
             raise
+        except ModelNotReadyError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail=f"Model is loading, please retry later: {exc}",
+                headers={"Retry-After": "30"},
+            ) from exc
         except InvalidModelRequestError as exc:
             raise HTTPException(status_code=400, detail=exc.client_message) from exc
         except Exception as exc:
@@ -4988,6 +4994,12 @@ class RESTfulAPI(CancelMixin):
             )
         except HTTPException:
             raise
+        except ModelNotReadyError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail=f"Model is loading, please retry later: {exc}",
+                headers={"Retry-After": "30"},
+            ) from exc
         except RequestIdConflictError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         except NotImplementedError as exc:
